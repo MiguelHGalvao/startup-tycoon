@@ -1,6 +1,7 @@
 """Renders every screen in every language and checks for clipped / overlapping text,
 missing translations and state preservation. Run: python -m unittest discover -s tests -v"""
 import os
+from pathlib import Path
 import sys
 import unittest
 
@@ -106,7 +107,7 @@ class TestSettingsScreenFlow(unittest.TestCase):
                 i = H.LANGS.index(code)
                 click(g, (S.WIDTH // 2, panel_y + 52 + i * 52 + 22))
                 self.assertEqual(L.language, code)
-                self.assertEqual(json.load(open(p, encoding="utf-8"))["language"], code)
+                self.assertEqual(json.loads(Path(p).read_text(encoding="utf-8"))["language"], code)
             click(g, (S.WIDTH // 2, panel_y + 52 + 2 * 52 + 22))  # es_ES
             self.assertEqual(L.language, "es_ES")
             g.on_key(H.pygame.K_ESCAPE); self.assertEqual(g.state, "menu")
@@ -126,9 +127,9 @@ class TestSettingsScreenFlow(unittest.TestCase):
             # This test checks persistence; avoid changing the real SDL window in headless runs.
             g.apply_display = lambda: None
             g.toggle_fullscreen()
-            self.assertTrue(json.load(open(p))["fullscreen"])
+            self.assertTrue(json.loads(Path(p).read_text(encoding="utf-8"))["fullscreen"])
             g.toggle_fullscreen()
-            self.assertFalse(json.load(open(p))["fullscreen"])
+            self.assertFalse(json.loads(Path(p).read_text(encoding="utf-8"))["fullscreen"])
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ package.domain = com.startuptycoon
 source.dir = .
 source.include_exts = py,png,json,ttf,txt
 source.include_patterns = locales/*.json,assets/*,assets/fonts/*
-source.exclude_dirs = tests,tools,dist,web,build,bin,.github,.buildozer,__pycache__
+source.exclude_dirs = tests,tools,dist,web,build,bin,.github,.buildozer,__pycache__,.tmp,.venv,venv,projeto-jogo-pygame-main
 source.exclude_patterns = *.ico,*.icns,favicon.png
 
 version = 1.1.0

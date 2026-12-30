@@ -9,6 +9,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Default least privilege; the release job declares contents: write explicitly.
+permissions:
+  contents: read
+
 env:
   ITCH_TARGET: "SEU_USUARIO/startup-tycoon"      # <- itch.io "user/game-slug"
 

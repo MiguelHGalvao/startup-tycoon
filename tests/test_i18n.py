@@ -2,6 +2,7 @@
 import ast
 import json
 import os
+from pathlib import Path
 import struct
 import sys
 import tempfile
@@ -84,7 +85,7 @@ class TestCodeUsesKeys(unittest.TestCase):
 
     def _calls(self):
         for rel in self.FILES:
-            tree = ast.parse(open(os.path.join(H.ROOT, rel), encoding="utf-8").read())
+            tree = ast.parse(Path(H.ROOT, rel).read_text(encoding="utf-8"))
             for n in ast.walk(tree):
                 if isinstance(n, ast.Call):
                     yield rel, n
@@ -133,7 +134,7 @@ class TestCodeUsesKeys(unittest.TestCase):
     def test_every_locale_key_is_used_somewhere(self):
         src = ""
         for rel in self.FILES + ["core/economy.py"]:
-            src += open(os.path.join(H.ROOT, rel), encoding="utf-8").read()
+            src += Path(H.ROOT, rel).read_text(encoding="utf-8")
         dynamic = ("role.", "role_short.", "role_desc.", "campaign.", "state.", "msg.meeting.", "hr.free_desks.",
                    "market.months.")
         unused = []
@@ -158,13 +159,13 @@ class TestSettings(unittest.TestCase):
             p = os.path.join(d, "sub", "settings.json")
             sm = SettingsManager(path=p, valid_languages=lambda: H.LANGS)
             self.assertTrue(sm.save()); self.assertTrue(os.path.exists(p))
-            open(p, "w").write("{{{ corrupt")
+            Path(p).write_text("{{{ corrupt", encoding="utf-8")
             sm = SettingsManager(path=p, valid_languages=lambda: H.LANGS)
             self.assertEqual(sm.language, "pt_BR"); self.assertTrue(sm.warnings)
-            json.dump({"language": "klingon", "fullscreen": "yes", "volume": 999}, open(p, "w"))
+            Path(p).write_text(json.dumps({"language": "klingon", "fullscreen": "yes", "volume": 999}), encoding="utf-8")
             sm = SettingsManager(path=p, valid_languages=lambda: H.LANGS)
             self.assertEqual((sm.language, sm.fullscreen, sm.volume), ("pt_BR", False, 100))
-            json.dump([1, 2], open(p, "w"))
+            Path(p).write_text(json.dumps([1, 2]), encoding="utf-8")
             self.assertEqual(SettingsManager(path=p).language, "pt_BR")
 
     def test_unwritable_location_does_not_crash(self):
@@ -177,7 +178,7 @@ class TestSettings(unittest.TestCase):
             g = H.new_game(path=p)
             self.assertEqual(loc.L.language, "pt_BR")
             self.assertTrue(g.change_language("es_ES"))
-            self.assertEqual(json.load(open(p, encoding="utf-8"))["language"], "es_ES")
+            self.assertEqual(json.loads(Path(p).read_text(encoding="utf-8"))["language"], "es_ES")
             g2 = H.new_game(path=p)                         # "restart": brand-new Game reads the file
             self.assertEqual(loc.L.language, "es_ES")
             self.assertEqual(loc.t("menu.new_game"), "Nueva partida")
@@ -281,7 +282,7 @@ class TestFormatting(unittest.TestCase):
 
 def _cmap(path):
     """Set of code points a TrueType font really has glyphs for (parses the 'cmap' table)."""
-    b = open(path, "rb").read()
+    b = Path(path).read_bytes()
     n = struct.unpack(">H", b[4:6])[0]
     off = next(struct.unpack(">I", b[12 + 16 * i + 8:12 + 16 * i + 12])[0]
                for i in range(n) if b[12 + 16 * i:16 + 16 * i] == b"cmap")
@@ -320,11 +321,12 @@ class TestSpecialCharacters(unittest.TestCase):
         self.assertIn("ß", "".join(load("de_DE")["strings"].values()))
         self.assertIn("ç", "".join(load("fr_FR")["strings"].values()))
         with tempfile.TemporaryDirectory() as d:
-            sm = SettingsManager(path=os.path.join(d, "s.json"))
+            p = os.path.join(d, "s.json")
+            sm = SettingsManager(path=p)
             sm.set("note", "Patrimônio líquido – ção ñ ß €")
-            raw = open(sm.path, encoding="utf-8").read()
+            raw = Path(p).read_text(encoding="utf-8")
             self.assertIn("Patrimônio", raw)                  # stored as UTF-8, not \\u escapes
-            self.assertEqual(SettingsManager(path=sm.path).get("note"), "Patrimônio líquido – ção ñ ß €")
+            self.assertEqual(SettingsManager(path=p).get("note"), "Patrimônio líquido – ção ñ ß €")
 
 
 class TestDistributionPaths(unittest.TestCase):

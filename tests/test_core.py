@@ -129,8 +129,12 @@ class Settings(unittest.TestCase):
             self.assertEqual((sm2.language, sm2.volume, sm2.sound), ("en_US", 100, True))
 
     def test_unwritable_location_never_raises(self):
-        sm = SettingsManager(path="/proc/nope/settings.json")
-        self.assertFalse(sm.save())
+        with tempfile.TemporaryDirectory() as d:
+            arquivo = os.path.join(d, "nao_e_diretorio")
+            with open(arquivo, "w", encoding="utf-8") as f:
+                f.write("teste")
+            sm = SettingsManager(path=os.path.join(arquivo, "settings.json"))
+            self.assertFalse(sm.save())
 
     def test_file_storage(self):
         with tempfile.TemporaryDirectory() as d:
