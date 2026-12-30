@@ -15,3 +15,7 @@
 - Apresentar uma versão demonstrável original e estável no portfólio. Não criar release, tag ou publicar sem aprovação.
 
 A remoção da árvore atual não limpa o tamanho do histórico/clones antigos. Não realizar force push.
+
+## CI Android — diagnóstico de 30/12/2026
+
+A execução do PR #1 aprovou testes, Web e desktop (Windows, Linux e macOS); Android falhou antes da compilação porque Buildozer 1.6.0 normalizou `build-tools;38.0.0-rc2` para um identificador que o sdkmanager não reconheceu. A proposta fixa os pacotes Python de build observados, provisiona SDK estável isolado (API 34, Build Tools 34.0.0) no runner e evita atualização automática do SDK nessa execução. Mantém Android obrigatório e não muda a configuração padrão de atualização local. Nova compilação em CI pendente, incluindo eventuais erros posteriores do python-for-android/pygame; não declarar APK homologado até conclusão.

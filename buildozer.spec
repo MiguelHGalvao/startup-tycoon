@@ -20,6 +20,9 @@ presplash.filename = %(source.dir)s/assets/icon.png
 presplash.color = #0F121C
 
 android.api = 34
+# CI may override these to use a preinstalled, stable SDK.
+android.sdk_path =
+android.skip_update = False
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
