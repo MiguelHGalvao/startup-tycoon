@@ -7,7 +7,7 @@ package.domain = com.startuptycoon
 source.dir = .
 source.include_exts = py,png,json,ttf,txt
 source.include_patterns = locales/*.json,assets/*,assets/fonts/*
-source.exclude_dirs = tests,tools,dist,web,build,bin,.github,.buildozer,__pycache__
+source.exclude_dirs = tests,tools,dist,web,build,bin,.github,.buildozer,__pycache__,.tmp,.venv,venv,projeto-jogo-pygame-main
 source.exclude_patterns = *.ico,*.icns,favicon.png
 
 version = 1.1.0
@@ -20,6 +20,9 @@ presplash.filename = %(source.dir)s/assets/icon.png
 presplash.color = #0F121C
 
 android.api = 34
+# CI may override these to use a preinstalled, stable SDK.
+android.sdk_path =
+android.skip_update = False
 android.minapi = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True

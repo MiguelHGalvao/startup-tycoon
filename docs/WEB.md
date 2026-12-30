@@ -11,14 +11,14 @@ python -m pip install -r requirements.txt
 python tools/build_web.py
 ```
 
-O arquivo para upload é `build/startup-tycoon-itch.zip`. O script cria também `build/web/`, que pode ser servido localmente para inspeção. Ele usa Pygbag 0.9.3 e baixa o runtime do CDN do Pygbag; o navegador precisa de internet no primeiro carregamento.
+O arquivo para upload é `dist/startup-tycoon-itch.zip`. O script cria também `dist/web/`, que pode ser servido localmente para inspeção. O empacotador local gera ZIPs reproduzíveis sem instalar Pygbag nem baixar dependências durante o build; o template usa runtime Pygbag 0.9.3 do CDN e o navegador precisa de internet no primeiro carregamento.
 
-O script remove a tag BrowserFS gerada pelo template porque o arquivo do CDN retorna 404; o jogo não usa BrowserFS para executar. As configurações web continuam sujeitas ao sistema de arquivos em memória do navegador.
+O template mantido no repositório não inclui a tag BrowserFS da versão gerada anteriormente. As configurações web continuam sujeitas ao sistema de arquivos em memória do navegador.
 
 ## Publicar no itch.io
 
 1. Crie ou edite uma página no itch.io e escolha **HTML Game**.
-2. Envie `build/startup-tycoon-itch.zip`.
+2. Envie `dist/startup-tycoon-itch.zip`.
 3. Use a opção de jogar embutido na página e configure o quadro em 1280 × 720. Deixe **Click to play** ligado.
 4. Faça uma prévia no itch.io. Na primeira tela, clique no jogo para iniciar.
 
@@ -26,8 +26,8 @@ O ZIP segue o formato HTML5 do itch.io: `index.html` está no nível principal e
 
 ## GitHub Actions
 
-O workflow `.github/workflows/deploy-web.yml` gera o pacote em cada mudança relevante na `main` e guarda um artefato chamado `startup-tycoon-itch-html5` por 30 dias. Ele também prepara o artefato para GitHub Pages; para publicar Pages, a fonte do Pages precisa estar configurada como GitHub Actions nas configurações do repositório.
+O workflow `.github/workflows/deploy-web.yml` gera o pacote em cada mudança relevante na `main` e guarda um artefato chamado `startup-tycoon-itch-html5` por 30 dias. Esse workflow gera um artefato para revisão, não publica automaticamente no itch.io nem no GitHub Pages.
 
 ## Limite de validação
 
-A estrutura do ZIP e o build Pygbag foram verificados localmente. Não consegui confirmar o início e a jogabilidade no navegador controlado, então não declarei o jogo pronto para jogadores. Antes de divulgar a página do itch.io, confira o menu, Novo Jogo, troca Dashboard/Escritório e Encerrar mês.
+A estrutura do ZIP é verificada pelo empacotador; o build WebAssembly em navegador requer homologação independente. Não consegui confirmar o início e a jogabilidade no navegador controlado, então não declarei o jogo pronto para jogadores. Antes de divulgar a página do itch.io, confira o menu, Novo Jogo, troca Dashboard/Escritório e Encerrar mês.

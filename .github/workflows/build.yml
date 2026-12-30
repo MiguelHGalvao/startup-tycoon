@@ -9,6 +9,10 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Default least privilege; the release job declares contents: write explicitly.
+permissions:
+  contents: read
+
 env:
   ITCH_TARGET: "SEU_USUARIO/startup-tycoon"      # <- itch.io "user/game-slug"
 
@@ -72,7 +76,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses-dev \
             libffi-dev libssl-dev cmake build-essential ccache
-          pip install buildozer "cython<3"
+          pip install "buildozer==1.6.0" "cython==0.29.37"
+      - name: Prepare stable Android SDK
+        run: |
+          sdk="$RUNNER_TEMP/startup-android-sdk"
+          sdkmanager_bin="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager_bin" ]; then
+            sdkmanager_bin="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager_bin"
+          mkdir -p "$sdk"
+          # Buildozer 1.6.0 expects tools/bin/sdkmanager.
+          ln -s "$(dirname "$(dirname "$(readlink -f "$sdkmanager_bin")")")" "$sdk/tools"
+          # Reuse licenses already accepted in the hosted runner image.
+          cp -a "$ANDROID_HOME/licenses" "$sdk/licenses"
+          "$sdkmanager_bin" --sdk_root="$sdk" --channel=0 \
+            "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -x "$sdk/build-tools/34.0.0/aidl"
+          test -f "$sdk/platforms/android-34/android.jar"
+          echo "APP_ANDROID_SDK_PATH=$sdk" >> "$GITHUB_ENV"
+          echo "APP_ANDROID_SKIP_UPDATE=True" >> "$GITHUB_ENV"
       - name: Build debug APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4

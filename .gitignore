@@ -6,3 +6,15 @@ bin/
 .buildozer/
 *.egg-info/
 .venv/
+# Local build/cache and secret files (never version these).
+/.tmp/
+*.tmp
+*.pyo
+*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.env
+.env.*
+!.env.example
